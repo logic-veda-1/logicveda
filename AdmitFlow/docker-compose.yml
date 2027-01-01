@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: admitflow-postgres
+    environment:
+      POSTGRES_DB: admitflow
+      POSTGRES_USER: admitflow
+      POSTGRES_PASSWORD: admitflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - admitflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admitflow -d admitflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  admitflow_pgdata:

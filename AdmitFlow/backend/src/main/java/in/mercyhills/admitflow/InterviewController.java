@@ -1,0 +1,5 @@
+package in.mercyhills.admitflow;
+import org.springframework.web.bind.annotation.*;import org.springframework.security.access.prepost.PreAuthorize;import jakarta.validation.Valid;import java.util.*;
+@RestController @RequestMapping("/api") public class InterviewController {private final ApplicantRepository applicants;private final InterviewScoreRepository scores;public InterviewController(ApplicantRepository a,InterviewScoreRepository s){applicants=a;scores=s;}
+ @PostMapping("/applicants/{id}/interview-scores") @PreAuthorize("hasAnyRole('ADMIN','OFFICE')") public InterviewScore add(@PathVariable Long id,@Valid @RequestBody InterviewScoreRequest r){if(!applicants.existsById(id))throw new NoSuchElementException("Applicant not found");return scores.save(new InterviewScore(id,r.panelMember().trim(),r.score()));}
+ @GetMapping("/applicants/{id}/interview-scores") @PreAuthorize("hasAnyRole('ADMIN','OFFICE','PRINCIPAL')") public List<InterviewScore> get(@PathVariable Long id){if(!applicants.existsById(id))throw new NoSuchElementException("Applicant not found");return scores.findByApplicantId(id);}}

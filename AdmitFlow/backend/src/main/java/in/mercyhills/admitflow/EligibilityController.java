@@ -1,0 +1,4 @@
+package in.mercyhills.admitflow;
+import org.springframework.web.bind.annotation.*;import org.springframework.security.access.prepost.PreAuthorize;import jakarta.validation.Valid;import java.util.*;
+@RestController @RequestMapping("/api/applicants") public class EligibilityController {private final ApplicantRepository applicants;public EligibilityController(ApplicantRepository a){applicants=a;}
+ @PostMapping("/{id}/eligibility") @PreAuthorize("hasAnyRole('ADMIN','OFFICE')") public Map<String,Object> decide(@PathVariable Long id,@Valid @RequestBody EligibilityDecisionRequest r){Applicant a=applicants.findById(id).orElseThrow(()->new NoSuchElementException("Applicant not found"));a.setEligibilityStatus(r.status());a.setEligibilityReason(r.reason());applicants.save(a);return Map.of("applicationNumber",a.getApplicationNumber(),"eligibilityStatus",a.getEligibilityStatus(),"reason",a.getEligibilityReason());}}

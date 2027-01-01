@@ -1,0 +1,8 @@
+package in.mercyhills.admitflow;
+import org.springframework.web.bind.annotation.*;import org.springframework.security.access.prepost.PreAuthorize;import org.springframework.security.core.Authentication;import jakarta.validation.Valid;import java.util.*;
+@RestController @RequestMapping("/api/merit-lists") public class MeritListController {private final MeritListService service;public MeritListController(MeritListService s){service=s;}
+ @PostMapping("/generate") @PreAuthorize("hasAnyRole('ADMIN','OFFICE')") public Map<String,Object> generate(@Valid @RequestBody MeritListRequest r,Authentication a){MeritList l=service.generate(r.course().trim(),r.quota().trim(),r.academicYear(),a.getName());return Map.of("id",l.getId(),"status",l.getStatus(),"message","Draft generated. Only the Principal can approve and publish it.");}
+ @GetMapping @PreAuthorize("hasAnyRole('ADMIN','OFFICE','PRINCIPAL')") public List<Map<String,Object>> all(){return service.listSummaries();}
+ @GetMapping("/{id}") @PreAuthorize("hasAnyRole('ADMIN','OFFICE','PRINCIPAL')") public Map<String,Object> one(@PathVariable Long id){return service.getList(id);}
+ @GetMapping("/{id}/review") @PreAuthorize("hasAnyRole('ADMIN','OFFICE','PRINCIPAL')") public Map<String,Object> review(@PathVariable Long id){return service.reviewDraft(id);}
+ @PostMapping("/{id}/approve") @PreAuthorize("hasRole('PRINCIPAL')") public Map<String,Object> approve(@PathVariable Long id,Authentication a){MeritList l=service.approve(id,a.getName());return Map.of("id",l.getId(),"status",l.getStatus(),"approvedBy",l.getApprovedBy(),"approvedAt",l.getApprovedAt());}}

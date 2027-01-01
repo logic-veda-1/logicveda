@@ -1,0 +1,2 @@
+package in.mercyhills.admitflow;
+public record ApplicantSummary(Long id,String applicationNumber,String name,String course,String quota,String pcbRaw,String englishRaw,String dob,String eligibilityStatus,String eligibilityReason) { public static ApplicantSummary from(Applicant a){return new ApplicantSummary(a.getId(),a.getApplicationNumber(),a.getName(),a.getCourse(),a.getQuota(),a.getPcbRaw(),a.getEnglishRaw(),a.getDob(),a.getEligibilityStatus(),a.getEligibilityReason());}}
